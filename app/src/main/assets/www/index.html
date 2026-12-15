@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+    <meta name="theme-color" content="#0c1f1a">
+    <title>礼物驿站 · 送礼物</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="bg-orb orb-one"></div>
+<div class="bg-orb orb-two"></div>
+
+<main class="app">
+    <header class="hero">
+        <div class="brand"><span class="brand-mark">🎁</span> 礼物驿站</div>
+        <h1 id="eventTitle">圣诞礼物宴会</h1>
+        <p class="tagline">把礼物放到圣诞树下，等开启时一起拆开</p>
+        <div class="status-card">
+            <p id="statusLine" class="status">正在连接礼物驿站…</p>
+            <p id="countdown" class="countdown"></p>
+            <p id="unlockLine" class="unlock-line"></p>
+        </div>
+    </header>
+
+    <section class="card">
+        <div class="field">
+            <label for="sender">你的称呼</label>
+            <input id="sender" type="text" maxlength="24" placeholder="选填，默认“匿名朋友”" autocomplete="name">
+        </div>
+
+        <section class="wrap-section">
+            <div class="section-head">
+                <span class="section-title">挑选礼物包装</span>
+                <span id="wrapName" class="wrap-name"></span>
+            </div>
+            <div id="wrapGrid" class="wrap-grid" role="radiogroup" aria-label="礼物包装"></div>
+        </section>
+
+        <nav class="tabs" role="tablist" aria-label="礼物类型">
+            <button class="tab active" data-tab="text" role="tab" aria-selected="true" type="button">文字</button>
+            <button class="tab" data-tab="image" role="tab" aria-selected="false" type="button">图片</button>
+            <button class="tab" data-tab="video" role="tab" aria-selected="false" type="button">视频</button>
+            <button class="tab" data-tab="audio" role="tab" aria-selected="false" type="button">语音</button>
+        </nav>
+
+        <div id="tab-text" class="panel active">
+            <label for="message">祝福语</label>
+            <textarea id="message" maxlength="300" rows="4" placeholder="写下想对 TA 说的话…"></textarea>
+            <button id="sendText" class="primary" type="button">送出文字礼物</button>
+        </div>
+
+        <div id="tab-image" class="panel">
+            <p class="panel-tip">选一张图片，装进你挑选的礼物盒里</p>
+            <button id="btnImagePick" class="soft" type="button">选择图片</button>
+            <input id="imageFile" type="file" accept="image/*" hidden>
+            <div id="imageSelected" class="selected-box" hidden></div>
+            <p class="hint">JPG / PNG / GIF / WebP，最大 20MB</p>
+            <div class="progress"><span id="imageProgress"></span></div>
+            <button id="sendImage" class="primary" type="button">送出图片礼物</button>
+        </div>
+
+        <div id="tab-video" class="panel">
+            <p class="panel-tip">直接拍一段，或者从相册里挑一段</p>
+            <div class="button-row">
+                <button id="btnVideoCapture" class="soft" type="button">直接拍摄</button>
+                <button id="btnVideoPick" class="soft" type="button">从相册选择</button>
+            </div>
+            <input id="videoCapture" type="file" accept="video/*" capture="environment" hidden>
+            <input id="videoFile" type="file" accept="video/*" hidden>
+            <div id="videoSelected" class="selected-box" hidden></div>
+            <p class="hint">MP4（H.264）/ WebM / 3GP，最大 300MB</p>
+            <div class="progress"><span id="videoProgress"></span></div>
+            <button id="sendVideo" class="primary" type="button">送出视频礼物</button>
+        </div>
+
+        <div id="tab-audio" class="panel">
+            <p class="panel-tip">长按录音，像发一条语音消息一样</p>
+            <div id="recordArea" class="record-area">
+                <button id="recordBtn" class="record-button" type="button" aria-label="按住录音">
+                    <span class="record-button-icon">🎙</span>
+                </button>
+                <div id="recordTimer" class="record-timer">00:00</div>
+                <p id="recordHint" class="hint">按住圆形按钮录音，松开预览并直接发送；最长 60 秒</p>
+            </div>
+            <input id="audioCapture" type="file" accept="audio/*" capture hidden>
+            <div id="audioSelected" class="selected-box" hidden>
+                <div id="audioLabel" class="selected-label"></div>
+                <audio id="audioPreview" controls preload="metadata"></audio>
+                <button id="btnAudioRetry" class="soft retry" type="button" hidden>发送失败，重试发送</button>
+            </div>
+            <p class="hint">松开后自动播放预览，播放结束直接发送；不提供上传入口</p>
+        </div>
+
+        <div class="bow-row">
+            <button id="bowBtn" class="bow" type="button">🙏 膜拜一下</button>
+            <span id="bowCount" class="bow-count">已被膜拜 0 次</span>
+        </div>
+
+        <p id="feedback" class="feedback" role="status"></p>
+    </section>
+
+    <footer>
+        <p>手机与电视请连接同一个 Wi-Fi / 局域网</p>
+        <p class="small">礼物会实时出现在「礼物驿站」大屏上，等开启时间到才能拆开</p>
+    </footer>
+</main>
+
+<div id="confetti" class="confetti" aria-hidden="true"></div>
+<script src="/app.js"></script>
+</body>
+</html>

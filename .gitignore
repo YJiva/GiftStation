@@ -1,0 +1,20 @@
+.gradle/
+build/
+**/build/
+local.properties
+.idea/
+*.iml
+captures/
+.externalNativeBuild/
+.cxx/
+*.log
+
+# local secrets (never commit)
+.env
+.github-token
+github_token.txt
+keystore.properties
+
+# release signing keys stay local (never commit)
+keystore/*.jks
+keystore/*.keystore

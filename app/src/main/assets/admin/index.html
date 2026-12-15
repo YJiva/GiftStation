@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="color-scheme" content="dark">
+    <meta name="theme-color" content="#07130f">
+    <meta name="robots" content="noindex, nofollow">
+    <title>礼物驿站 · 管理台</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="app.js" defer></script>
+</head>
+<body>
+    <div class="page-backdrop" aria-hidden="true"></div>
+
+    <main class="page">
+        <section id="bootScreen" class="boot-screen" role="status" aria-live="polite">
+            <div id="bootLoading" class="boot-loading">
+                <span class="spinner" aria-hidden="true"></span>
+                <p class="boot-title">正在连接礼物驿站…</p>
+                <p class="boot-hint">正在读取电视上的宴会与礼物数据</p>
+            </div>
+            <div id="bootError" class="boot-error" hidden>
+                <div class="boot-emoji" aria-hidden="true">📡</div>
+                <p class="boot-title">无法打开管理台</p>
+                <p id="bootErrorMessage" class="boot-hint"></p>
+                <button id="bootRetry" class="btn btn-primary" type="button">重新连接</button>
+            </div>
+        </section>
+
+        <div id="appShell" hidden>
+            <header class="masthead">
+                <div class="brand">
+                    <div class="brand-mark" aria-hidden="true">🎁</div>
+                    <div class="brand-text">
+                        <p class="brand-kicker">GIFTSTATION</p>
+                        <h1>礼物驿站 · 管理台</h1>
+                    </div>
+                </div>
+                <button id="refreshBtn" class="btn btn-ghost" type="button">
+                    <span class="btn-icon" aria-hidden="true">⟳</span>
+                    <span id="refreshLabel">刷新</span>
+                </button>
+            </header>
+
+            <section class="warning-banner" role="note" aria-label="安全提示">
+                <span class="warning-icon" aria-hidden="true">⚠️</span>
+                <div class="warning-text">
+                    <strong>开放管理页</strong>
+                    <p>任何同局域网用户都能访问、修改和删除，请仅在可信网络使用。</p>
+                </div>
+            </section>
+
+            <section class="info-grid" aria-label="连接信息">
+                <div class="info-card">
+                    <div class="info-label">📱 手机祝福页</div>
+                    <div class="info-value">
+                        <a id="guestLink" class="guest-link" target="_blank" rel="noopener noreferrer" hidden></a>
+                        <span id="guestEmpty" class="muted">暂无地址</span>
+                    </div>
+                    <p id="guestHint" class="info-hint"></p>
+                </div>
+                <div class="info-card">
+                    <div class="info-label">📡 手机二维码通道</div>
+                    <div class="info-value">
+                        <span id="topChannelPill" class="status-pill status-pill--off">
+                            <span class="status-dot" aria-hidden="true"></span>
+                            <span id="topChannelText">—</span>
+                        </span>
+                    </div>
+                    <p id="topChannelHint" class="info-hint">对应电视上的当前宴会</p>
+                </div>
+                <div class="info-card">
+                    <div class="info-label">🛠️ 管理页端口</div>
+                    <div class="info-value"><code id="adminPort" class="port-code">—</code></div>
+                    <p id="updatedHint" class="info-hint">最后更新 —</p>
+                </div>
+            </section>
+
+            <div class="layout">
+                <aside class="events-panel" aria-label="宴会列表">
+                    <div class="panel-heading">
+                        <div>
+                            <p class="eyebrow">EVENTS</p>
+                            <h2>宴会</h2>
+                        </div>
+                        <button id="newEventBtn" class="btn btn-primary btn-small" type="button">＋ 新建宴会</button>
+                    </div>
+                    <p id="eventCount" class="muted small event-count">共 0 个宴会</p>
+                    <div id="eventList" class="event-list" role="group" aria-label="选择要管理的宴会"></div>
+                </aside>
+
+                <div class="workspace">
+                    <section id="noEventPanel" class="card empty-card" hidden>
+                        <div class="empty-emoji" aria-hidden="true">🎄</div>
+                        <h2>还没有宴会</h2>
+                        <p class="muted">创建第一场宴会，邀请朋友把祝福装进礼物盒里。</p>
+                        <button id="emptyNewEventBtn" class="btn btn-primary" type="button">＋ 新建宴会</button>
+                    </section>
+
+                    <div id="eventWorkspace">
+                        <section class="card event-editor" aria-labelledby="selectedEventTitle">
+                            <div class="card-heading card-heading--event">
+                                <div class="heading-main">
+                                    <p class="eyebrow">SELECTED EVENT</p>
+                                    <div class="title-row">
+                                        <h2 id="selectedEventTitle">—</h2>
+                                        <span id="selectedCurrentBadge" class="badge badge--current" hidden>当前</span>
+                                        <span id="selectedTimeBadge" class="badge">—</span>
+                                    </div>
+                                </div>
+                                <div id="selectedChannelLine" class="event-channel is-off">
+                                    <span class="status-dot" aria-hidden="true"></span>
+                                    <span id="selectedChannelText">—</span>
+                                </div>
+                            </div>
+
+                            <form id="eventForm" novalidate>
+                                <p id="eventFormError" class="form-error" role="alert" tabindex="-1" hidden></p>
+
+                                <div class="form-grid form-grid--two">
+                                    <div class="field">
+                                        <div class="label-row">
+                                            <label for="eventName">宴会名称</label>
+                                            <span id="eventNameCount" class="counter">0 / 16</span>
+                                        </div>
+                                        <input id="eventName" type="text" maxlength="16" autocomplete="off"
+                                               placeholder="给这场宴会起个名字">
+                                    </div>
+                                    <div class="field">
+                                        <label for="eventTheme">主题</label>
+                                        <select id="eventTheme"></select>
+                                    </div>
+                                </div>
+
+                                <div class="form-grid form-grid--three">
+                                    <div class="field">
+                                        <label for="eventPrepareStart">布置开始</label>
+                                        <input id="eventPrepareStart" type="datetime-local">
+                                    </div>
+                                    <div class="field">
+                                        <label for="eventPrepareEnd">布置截止</label>
+                                        <input id="eventPrepareEnd" type="datetime-local">
+                                    </div>
+                                    <div class="field">
+                                        <label for="eventUnlockAt">开启时间</label>
+                                        <input id="eventUnlockAt" type="datetime-local">
+                                    </div>
+                                </div>
+                                <p class="form-note">时间留空表示不设置，按当前设备的本地时区保存。</p>
+
+                                <div class="form-actions">
+                                    <button id="saveEventBtn" class="btn btn-primary" type="submit">
+                                        <span class="btn-icon" aria-hidden="true">✓</span>
+                                        <span id="saveEventLabel">保存宴会</span>
+                                    </button>
+                                    <button id="activateBtn" class="btn btn-secondary" type="button">
+                                        <span class="btn-icon" aria-hidden="true">📌</span>
+                                        <span id="activateEventLabel">设为当前宴会</span>
+                                    </button>
+                                    <span id="eventDirtyHint" class="dirty-hint" hidden>有未保存的修改</span>
+                                    <button id="deleteEventBtn" class="btn btn-danger" type="button">
+                                        <span class="btn-icon" aria-hidden="true">🗑️</span>
+                                        <span id="deleteEventLabel">删除宴会</span>
+                                    </button>
+                                </div>
+                            </form>
+                        </section>
+
+                        <section class="card gifts-panel" aria-labelledby="giftsTitle">
+                            <div class="card-heading">
+                                <div>
+                                    <p class="eyebrow">GIFTS</p>
+                                    <h2 id="giftsTitle">礼物 <span id="giftCount" class="count-badge">0</span></h2>
+                                </div>
+                                <button id="addGiftBtn" class="btn btn-primary btn-small" type="button">＋ 添加礼物</button>
+                            </div>
+                            <p class="section-note">查看、修改或删除这场宴会的礼物；上传媒体会保存到电视本地。</p>
+                            <div id="giftArea" class="gift-area"></div>
+                        </section>
+
+                        <section class="card music-panel" aria-labelledby="musicTitle">
+                            <div class="card-heading">
+                                <div>
+                                    <p class="eyebrow">BACKGROUND MUSIC</p>
+                                    <h2 id="musicTitle">🎵 背景音乐</h2>
+                                </div>
+                            </div>
+
+                            <div class="music-now">
+                                <div class="music-now-icon" aria-hidden="true">🎧</div>
+                                <div class="music-now-body">
+                                    <p class="info-label">当前背景音乐</p>
+                                    <p id="bgmCurrentName" class="music-now-name">无</p>
+                                    <p id="bgmNowHint" class="info-hint">背景音乐在电视首页循环播放。</p>
+                                    <div id="customBgmPlayer" class="custom-bgm" hidden>
+                                        <audio id="customBgmAudio" controls preload="metadata"
+                                               aria-label="当前自定义背景音乐试听"></audio>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="music-grid">
+                                <div class="music-block">
+                                    <label class="field-label" for="presetSelect">预置音乐</label>
+                                    <div class="inline-control">
+                                        <select id="presetSelect"></select>
+                                        <button id="applyPresetBtn" class="btn btn-secondary" type="button">
+                                            <span id="applyPresetLabel">应用预置</span>
+                                        </button>
+                                    </div>
+                                    <p id="presetPreviewHint" class="info-hint">选择预置音乐可在此试听。</p>
+                                    <audio id="presetPreviewAudio" class="music-preview" controls preload="metadata"
+                                           aria-label="预置音乐试听" hidden></audio>
+                                    <p class="info-hint">试听不会影响电视；点击“应用预置”后才会生效。</p>
+                                </div>
+                                <div class="music-block">
+                                    <label class="field-label" for="bgmFile">上传自定义音乐</label>
+                                    <input id="bgmFile" class="file-input" type="file"
+                                           accept=".mp3,.m4a,.aac,.wav,.ogg,.flac,.webm,.amr,.3gp">
+                                    <p id="bgmFileInfo" class="file-info"></p>
+                                    <p class="info-hint">支持 MP3 / M4A / AAC / WAV / OGG / FLAC / WebM / AMR / 3GP，最大 50MB。</p>
+                                    <progress id="bgmProgress" class="upload-progress" max="100" value="0"
+                                              aria-label="背景音乐上传进度" hidden></progress>
+                                    <p id="bgmProgressText" class="info-hint" hidden></p>
+                                    <button id="bgmUploadBtn" class="btn btn-secondary" type="button">
+                                        <span class="btn-icon" aria-hidden="true">⤴</span>
+                                        <span id="bgmUploadLabel">上传并设为背景音乐</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </section>
+                    </div>
+                </div>
+            </div>
+
+            <details class="tips-panel">
+                <summary><span class="tips-icon" aria-hidden="true">💡</span> 使用提示</summary>
+                <ul class="tips-list">
+                    <li><strong>左左右右</strong>：在电视首页进入宴会设置。</li>
+                    <li><strong>右右左左</strong>：在电视首页进入历史宴会。</li>
+                    <li><strong>手机端长按录音</strong>：在手机祝福页长按录音，可录制语音礼物。</li>
+                    <li>切换当前宴会后，原来的手机二维码通道会被关闭，需要到电视上重新开启。</li>
+                    <li>删除宴会或礼物会同时清理对应的媒体文件，操作后无法恢复。</li>
+                </ul>
+            </details>
+
+            <footer class="page-footer">
+                <span>🎁 礼物驿站 GiftStation</span>
+                <span>仅限可信局域网使用</span>
+            </footer>
+        </div>
+    </main>
+
+    <dialog id="eventDialog" class="modal" aria-labelledby="eventDialogTitle">
+        <form id="eventCreateForm" class="modal-card" novalidate>
+            <header class="modal-head">
+                <div>
+                    <p class="eyebrow">NEW EVENT</p>
+                    <h2 id="eventDialogTitle">新建宴会</h2>
+                    <p class="modal-subtitle">设置布置与开启时间，创建后可以立即设为当前宴会。</p>
+                </div>
+                <button id="eventDialogClose" class="icon-btn" type="button" aria-label="关闭新建宴会窗口">✕</button>
+            </header>
+            <div class="modal-body">
+                <p id="eventCreateError" class="form-error" role="alert" tabindex="-1" hidden></p>
+                <fieldset id="eventCreateFields" class="fields-reset">
+                    <div class="form-grid form-grid--two">
+                        <div class="field">
+                            <div class="label-row">
+                                <label for="createName">宴会名称</label>
+                                <span id="createNameCount" class="counter">0 / 16</span>
+                            </div>
+                            <input id="createName" type="text" maxlength="16" autocomplete="off"
+                                   placeholder="给这场宴会起个名字">
+                        </div>
+                        <div class="field">
+                            <label for="createTheme">主题</label>
+                            <select id="createTheme"></select>
+                        </div>
+                    </div>
+                    <div class="form-grid form-grid--three">
+                        <div class="field">
+                            <label for="createPrepareStart">布置开始</label>
+                            <input id="createPrepareStart" type="datetime-local">
+                        </div>
+                        <div class="field">
+                            <label for="createPrepareEnd">布置截止</label>
+                            <input id="createPrepareEnd" type="datetime-local">
+                        </div>
+                        <div class="field">
+                            <label for="createUnlockAt">开启时间</label>
+                            <input id="createUnlockAt" type="datetime-local">
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label for="createBgm">预置背景音乐（可选）</label>
+                        <select id="createBgm"></select>
+                        <p class="form-note">创建后可以在宴会详情里更换、上传或关闭背景音乐。</p>
+                    </div>
+                    <div class="check-card">
+                        <input id="createSetActive" type="checkbox" checked>
+                        <label for="createSetActive">
+                            <strong>创建后设为当前宴会</strong>
+                            <span>设为当前后会关闭原有的手机二维码通道。</span>
+                        </label>
+                    </div>
+                </fieldset>
+            </div>
+            <footer class="modal-foot">
+                <button id="eventCancelBtn" class="btn btn-ghost" type="button">取消</button>
+                <button id="eventCreateBtn" class="btn btn-primary" type="submit">
+                    <span id="eventCreateLabel">创建宴会</span>
+                </button>
+            </footer>
+        </form>
+    </dialog>
+
+    <dialog id="giftDialog" class="modal" aria-labelledby="giftDialogTitle">
+        <form id="giftForm" class="modal-card" novalidate>
+            <header class="modal-head">
+                <div>
+                    <p id="giftDialogEyebrow" class="eyebrow">GIFT</p>
+                    <h2 id="giftDialogTitle">添加礼物</h2>
+                    <p id="giftDialogSubtitle" class="modal-subtitle"></p>
+                </div>
+                <button id="giftDialogClose" class="icon-btn" type="button" aria-label="关闭礼物编辑窗口">✕</button>
+            </header>
+            <div id="giftDialogBody" class="modal-body">
+                <p id="giftFormError" class="form-error" role="alert" tabindex="-1" hidden></p>
+                <fieldset id="giftFields" class="fields-reset">
+                    <div class="form-grid form-grid--two">
+                        <div class="field">
+                            <label for="giftType">礼物类型</label>
+                            <select id="giftType">
+                                <option value="text">文字</option>
+                                <option value="image">图片</option>
+                                <option value="video">视频</option>
+                                <option value="audio">语音</option>
+                                <option value="bow">膜拜</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label for="giftWrap">礼物包装</label>
+                            <select id="giftWrap"></select>
+                        </div>
+                        <div class="field field--full">
+                            <label for="giftSender">发送者</label>
+                            <input id="giftSender" type="text" maxlength="24" autocomplete="off"
+                                   placeholder="选填，留空会显示为匿名朋友">
+                        </div>
+                        <div class="field field--full">
+                            <label for="giftMessage">祝福语</label>
+                            <textarea id="giftMessage" rows="3" maxlength="300" placeholder="写下想对 TA 说的话…"></textarea>
+                        </div>
+                        <div id="giftMediaField" class="field field--full">
+                            <label id="giftFileLabel" for="giftFile">选择图片文件</label>
+                            <input id="giftFile" class="file-input" type="file" aria-describedby="giftFileHint">
+                            <p id="giftFileHint" class="info-hint"></p>
+                            <p id="giftFileInfo" class="file-info"></p>
+                            <div id="giftCurrentMedia" class="current-media" hidden>
+                                <span class="current-media-icon" aria-hidden="true">📎</span>
+                                <span id="giftCurrentMediaText"></span>
+                            </div>
+                        </div>
+                    </div>
+                </fieldset>
+                <div id="giftSubmitProgress" class="upload-box" hidden>
+                    <progress id="giftProgress" max="100" value="0" aria-label="礼物上传进度"></progress>
+                    <p id="giftProgressText" class="info-hint"></p>
+                </div>
+            </div>
+            <footer class="modal-foot">
+                <button id="giftCancelBtn" class="btn btn-ghost" type="button">取消</button>
+                <button id="giftSubmitBtn" class="btn btn-primary" type="submit">
+                    <span id="giftSubmitLabel">添加礼物</span>
+                </button>
+            </footer>
+        </form>
+    </dialog>
+
+    <div id="toastRegion" class="toast-region" aria-live="polite" aria-atomic="false"></div>
+
+    <noscript>
+        <p class="noscript">请启用 JavaScript 后再使用管理台。</p>
+    </noscript>
+
+    <template id="eventCardTemplate">
+        <button class="event-card" type="button" aria-pressed="false">
+            <span class="event-card-top">
+                <span class="event-card-name" data-role="name"></span>
+                <span class="event-current" data-role="current" hidden>当前</span>
+            </span>
+            <span class="event-card-badges">
+                <span class="badge" data-role="timeBadge"></span>
+            </span>
+            <span class="event-card-channel" data-role="channel" hidden>
+                <span class="status-dot" data-role="channelDot" aria-hidden="true"></span>
+                <span data-role="channelText"></span>
+            </span>
+            <span class="event-card-meta">
+                <span class="event-card-row">
+                    <span class="meta-label">布置</span>
+                    <span class="meta-value" data-role="prepare"></span>
+                </span>
+                <span class="event-card-row">
+                    <span class="meta-label">开启</span>
+                    <span class="meta-value" data-role="unlock"></span>
+                </span>
+                <span class="event-card-row">
+                    <span class="meta-label">礼物</span>
+                    <span class="meta-value" data-role="giftCount"></span>
+                </span>
+            </span>
+        </button>
+    </template>
+
+    <template id="giftCardTemplate">
+        <article class="gift-card">
+            <header class="gift-card-head">
+                <div class="gift-tags">
+                    <span class="type-chip" data-role="type"></span>
+                    <span class="wrap-chip">
+                        <span class="wrap-dots" data-role="wrapDots" aria-hidden="true">
+                            <span class="wrap-dot" data-role="dotBox"></span>
+                            <span class="wrap-dot" data-role="dotLid"></span>
+                            <span class="wrap-dot" data-role="dotRibbon"></span>
+                        </span>
+                        <span data-role="wrapName"></span>
+                    </span>
+                </div>
+                <div class="gift-actions">
+                    <button class="btn btn-tiny btn-ghost" type="button" data-action="edit">编辑</button>
+                    <button class="btn btn-tiny btn-danger-ghost" type="button" data-action="delete">删除</button>
+                </div>
+            </header>
+            <div class="gift-media" data-role="media" hidden></div>
+            <p class="gift-message" data-role="message"></p>
+            <footer class="gift-meta">
+                <span class="gift-sender">来自 <strong data-role="sender"></strong></span>
+                <span class="gift-time" data-role="time"></span>
+                <span class="gift-duration" data-role="duration" hidden></span>
+            </footer>
+        </article>
+    </template>
+</body>
+</html>

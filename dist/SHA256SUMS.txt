@@ -1,0 +1,2 @@
+f258b1ea669d9dd01054b5a2631f15e999bee3ba5bbb165cdfb7533f40ed3771  GiftStation-release-v7a.apk
+5ec327881cbfa32a580a0cd20b02bfce66bcbffa8b1d2d2a693a617fd92ca2e4  GiftStation-release-v8a.apk

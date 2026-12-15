@@ -1,0 +1,101 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.giftstation.tv'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.giftstation.tv"
+        minSdk 23
+        targetSdk 34
+        versionCode 3
+        versionName "3.0.0"
+        resConfigs "zh", "en"
+    }
+
+    signingConfigs {
+        release {
+            storeFile rootProject.file('keystore/giftstation.jks')
+            storePassword 'giftstation123'
+            keyAlias 'giftstation'
+            keyPassword 'giftstation123'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            shrinkResources false
+            signingConfig signingConfigs.release
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+        debug {
+            minifyEnabled false
+        }
+    }
+
+    // 生成 armeabi-v7a / arm64-v8a 两个独立 APK
+    splits {
+        abi {
+            enable true
+            reset()
+            // 仅用于本机模拟器联调时可临时加 -PtestAbi=x86（或 x86_64）
+            if (project.hasProperty('testAbi')) {
+                include project.property('testAbi').toString()
+            } else {
+                include 'armeabi-v7a', 'arm64-v8a'
+            }
+            universalApk false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    buildFeatures {
+        buildConfig false
+    }
+
+    packaging {
+        jniLibs {
+            useLegacyPackaging false
+        }
+    }
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+
+    applicationVariants.all { variant ->
+        variant.outputs.all { output ->
+            def abi = output.getFilter(com.android.build.OutputFile.ABI)
+            if (abi != null) {
+                def shortAbi = abi == 'armeabi-v7a' ? 'v7a' : (abi == 'arm64-v8a' ? 'v8a' : abi)
+                outputFileName = "GiftStation-${variant.buildType.name}-${shortAbi}.apk"
+            }
+        }
+    }
+}
+
+dependencies {
+    implementation 'com.google.zxing:core:3.5.3'
+    implementation 'org.nanohttpd:nanohttpd:2.3.1'
+}
+
+// 构建完成后把两个分包 APK 收集到 dist/ 目录，方便直接取用
+tasks.register('collectReleaseApks', Copy) {
+    from layout.buildDirectory.dir('outputs/apk/release')
+    include '*.apk'
+    into rootProject.layout.projectDirectory.dir('dist')
+}
+
+afterEvaluate {
+    tasks.named('assembleRelease').configure {
+        finalizedBy 'collectReleaseApks'
+    }
+}
