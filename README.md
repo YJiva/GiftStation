@@ -9,7 +9,7 @@
 [![Downloads](https://img.shields.io/github/downloads/YJiva/GiftStation/total?style=flat-square&logo=github)](https://github.com/YJiva/GiftStation/releases)
 [![请作者喝咖啡](https://img.shields.io/badge/%E8%AF%B7%E4%BD%9C%E8%80%85%E5%96%9D%E6%9D%AF%E5%92%96%E5%95%A1-FFC65C.svg?style=flat-square)](#支持作者)
 
-面向 **Android TV / 电视盒子 / 投影仪** 的圣诞大屏互动应用：电视上是一棵圣诞树和一堆礼物盒，**每一份保存的祝福都是一个礼物盒**；朋友用手机扫码挑包装、送礼物；礼物在宴会开启时间前全部锁定，到点才能拆开文字、图片、视频和语音。
+礼物驿站（GiftStation）- 面向 **Android TV / 电视盒子 / 投影仪** 的圣诞大屏互动应用：电视上是一棵圣诞树和一堆礼物盒，**每一份保存的祝福都是一个礼物盒**；朋友用手机扫码挑包装、送礼物；礼物在宴会开启时间前全部锁定，到点才能拆开文字、图片、视频和语音。
 
 本版升级到 **3.0.0**：新增首次开屏教程、专门日历时间选择器、长按录音的圆形语音按钮、历史宴会（右右左左进入）、独立端口的多宴会管理页，以及可上传 / 可切换的循环背景音乐。
 
