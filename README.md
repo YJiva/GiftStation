@@ -1,4 +1,4 @@
-# 礼物驿站（GiftStation）— 圣诞礼物宴会
+# 礼物驿站（GiftStation）
 
 [![License](https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square)](LICENSE)
 [![Android](https://img.shields.io/badge/Android-6.0%2B-3DDC84.svg?style=flat-square&logo=android&logoColor=white)](#安装前提与安全提示)
