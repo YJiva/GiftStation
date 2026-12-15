@@ -5,7 +5,8 @@
 [![Version](https://img.shields.io/badge/Version-3.0.0-orange.svg?style=flat-square)](CHANGELOG.md)
 ![ABI](https://img.shields.io/badge/ABI-armeabi--v7a%20%7C%20arm64--v8a-lightgrey.svg?style=flat-square)
 ![Java](https://img.shields.io/badge/Java-17-ED8B00.svg?style=flat-square&logo=openjdk&logoColor=white)
-![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=flat-square)
+[![GitHub Release](https://img.shields.io/github/v/release/YJiva/GiftStation?style=flat-square&logo=github)](https://github.com/YJiva/GiftStation/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/YJiva/GiftStation/total?style=flat-square&logo=github)](https://github.com/YJiva/GiftStation/releases)
 [![请作者喝咖啡](https://img.shields.io/badge/%E8%AF%B7%E4%BD%9C%E8%80%85%E5%96%9D%E6%9D%AF%E5%92%96%E5%95%A1-FFC65C.svg?style=flat-square)](#支持作者)
 
 面向 **Android TV / 电视盒子 / 投影仪** 的圣诞大屏互动应用：电视上是一棵圣诞树和一堆礼物盒，**每一份保存的祝福都是一个礼物盒**；朋友用手机扫码挑包装、送礼物；礼物在宴会开启时间前全部锁定，到点才能拆开文字、图片、视频和语音。
@@ -21,12 +22,12 @@
 
 ## 安装包
 
-构建产物位于 [`dist/`](dist/)：
+构建产物位于 [`dist/`](dist/)，也可以从 [GitHub Releases](https://github.com/YJiva/GiftStation/releases/latest) 直接下载：
 
 | 文件 | ABI | 适用设备 |
 | --- | --- | --- |
-| `GiftStation-release-v7a.apk` | armeabi-v7a | 32 位电视 / 电视盒子 / 投影仪 |
-| `GiftStation-release-v8a.apk` | arm64-v8a | 64 位电视 / 电视盒子 / 投影仪 |
+| [`GiftStation-release-v7a.apk`](https://github.com/YJiva/GiftStation/releases/download/v3.0.0/GiftStation-release-v7a.apk) | armeabi-v7a | 32 位电视 / 电视盒子 / 投影仪 |
+| [`GiftStation-release-v8a.apk`](https://github.com/YJiva/GiftStation/releases/download/v3.0.0/GiftStation-release-v8a.apk) | arm64-v8a | 64 位电视 / 电视盒子 / 投影仪 |
 
 两个 APK 均已签名，APK Signature Scheme v1 + v2，最低 SDK 23。**按电视 CPU 架构只安装其中一个即可。**
 
@@ -34,9 +35,9 @@
 adb install -r dist\GiftStation-release-v8a.apk
 ```
 
-校验值见 [`dist/SHA256SUMS.txt`](dist/SHA256SUMS.txt)。
+校验值见 [`dist/SHA256SUMS.txt`](dist/SHA256SUMS.txt)（Release 附件中也包含同名文件）。
 
-每次发布还会把这两个 APK 和 `SHA256SUMS.txt` 作为 GitHub Release 的附件，便于没有源码的用户直接下载。
+每次发布还会把这两个 APK 和 [`SHA256SUMS.txt`](https://github.com/YJiva/GiftStation/releases/download/v3.0.0/SHA256SUMS.txt) 作为 [GitHub Release](https://github.com/YJiva/GiftStation/releases/latest) 的附件，便于没有源码的用户直接下载。
 
 ## 首次开屏教程
 
